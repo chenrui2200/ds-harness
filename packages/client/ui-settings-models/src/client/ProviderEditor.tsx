@@ -336,6 +336,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // A whole-section `llm-deepseek` profile is a composition fact with no
     // per-route identity for its schema to carry, hence the family test.
     const ownsIdentity = family === 'pi-ai' && props.declared === true
+    /** Whether to show baseURL and API-protocol fields. Always shown for pi-ai so
+        users can repoint catalog providers (e.g. anthropic) at a custom endpoint. */
+    const showEndpoint = family === 'pi-ai'
     const customModels = getPath(draft, ['models'])
     const modelsOverridden = hasPath(draft, ['models'])
     const models = modelDrafts(modelsOverridden ? customModels : inheritedModels())
@@ -421,10 +424,13 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                   setField('baseURL', event.target.value === '' ? undefined : event.target.value)
                 }}
               />
+              {showEndpoint && !ownsIdentity
+                ? <p className={styles['advancedHint']}>{t('baseUrlHint')}</p>
+                : null}
             </div>
             {/* The protocol sits beside the endpoint it describes, as it does
                 on the create card. */}
-            {ownsIdentity
+            {showEndpoint
               ? (
                 <div className={styles['field']}>
                   <span className={styles['fieldLabel']}>{t('customApi')}</span>
@@ -444,6 +450,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     {probeApi === undefined ? <option value="">{t('customApiUnset')}</option> : null}
                     {protocols.map(choice => <option key={choice} value={choice}>{choice}</option>)}
                   </select>
+                  {showEndpoint && !ownsIdentity
+                    ? <p className={styles['advancedHint']}>{t('apiHint')}</p>
+                    : null}
                 </div>
               )
               : null}
